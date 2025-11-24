@@ -2,120 +2,165 @@ using UnityEngine;
 
 public class cokol : MonoBehaviour
 {
-    public bool i = false;
-    public float x;
-    public float y;
-    public float z;
-    public float z1;
+private SpriteRenderer spriteRenderer;
 
-    private Transform cokol11;
-    public GameObject collider0;
-     public GameObject collider1;
-    public GameObject Player;
-    private bool Key_Code = false;
-    public GameObject obvodka;
-    public bool q1 = false;
-    public float sole;
-    public float sila;
-    Rigidbody2D _rb;
-    public float q = 0;
-    public float max_q = 100;
+    public GameObject cokol_controller;
+    public float swingForce = 10f;
+    public float interactionDistance = 2f;
+    public float gravityScaleWhileSwinging = 0.5f;
+    public float gravityScaleGrounded = 3f; // Гравитация после приземления
+    private GameObject rope;
+    private GameObject spaunter;
+    private HingeJoint2D joint;
+    private bool isSwinging = false;
+    private Rigidbody2D rb;
+    private SpriteRenderer Sp;
+    private bool isGrounded = false; // Флаг, показывающий, находится ли игрок на земле
+    private Vector2 initialVelocity; 
+    public GameObject collider;
+    public static bool in_cokol = false;
+    
 
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        obvodka.SetActive(false);
-        _rb = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody2D>();
+        Sp = GetComponent<SpriteRenderer>();
+        joint = GetComponent<HingeJoint2D>();
+        joint.enabled = false;
+        spriteRenderer = GetComponent<SpriteRenderer>();
+         if (spriteRenderer == null)
+        {
+            Debug.LogError("SpriteRenderer не найден на этом GameObject!");
+            // Отключаем скрипт, чтобы избежать дальнейших ошибок
+            enabled = false;
+            
+            cokol_controller.SetActive(false);
+        }
     }
 
-    // Update is called once per frame
     void Update()
     {
-    bool w = false;
-    if (Input.GetKeyDown(KeyCode.E))
-            {
-                if (i == true)
-                {
-                    i = false;
-                    // Player.transform.position = cokol11.TransformPoint(x, y, z1);
-                }
-                
-}
-        cokol11 = GameObject.Find("cokol").transform;
-        if (i)
+        FindClosestRope();
+        cokol_spaun();
+
+        if (rope != null && Input.GetKeyDown(KeyCode.E))
         {
-w = true;
-            Player.transform.position = cokol11.TransformPoint(x, y, z);
-            collider0.SetActive(false);
-            collider1.SetActive(false);
+            ToggleSwing();
         }
-        
+
+        if (isSwinging)
+        {
+            float horizontalInput = Input.GetAxis("Horizontal");
+            rb.AddForce(transform.right * horizontalInput * swingForce * Time.deltaTime);
+        }
+    }
+
+    void ToggleSwing()
+    {
+        isSwinging = !isSwinging;
+
+        if (isSwinging)
+        {
+            initialVelocity = rb.linearVelocity;
+            joint.enabled = true;
+            joint.connectedBody = rope.GetComponent<Rigidbody2D>();
+            rb.gravityScale = gravityScaleWhileSwinging;
+            collider.SetActive(false);
+            cokol_controller.SetActive(true);
+            spriteRenderer.enabled = false;
+            transform.position = spaunter.transform.position;
+            in_cokol = true;
+           
+           
+            
+            
+
+        }
         else
         {
+            rb.linearVelocity = initialVelocity;
+            joint.enabled = false;
+            rb.gravityScale = gravityScaleWhileSwinging;  // Ставим гравитацию, как на верёвке, чтобы не было резкого падения
+           spriteRenderer.enabled = true;
+            collider.SetActive(true);
+            cokol_controller.SetActive(false);
+            in_cokol = false;
+        }
+    }
 
-        if (w == true)
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.tag == "Ground") // Проверяем, столкнулись ли мы с землей
         {
-            Player.transform.position = cokol11.TransformPoint(x, y, -7);
+            isGrounded = true;
+            rb.gravityScale = gravityScaleGrounded; // Устанавливаем новую гравитацию
         }
-            w = false;
-        
+    }
 
-
-                    collider0.SetActive(true);
-            collider1.SetActive(true);
-           
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.tag == "Ground")
+        {
+            isGrounded = false;
         }
-      
-           
+    }
+
+    //Проверяем дистанцию к верёвке.
+    void FindClosestRope() {
+        GameObject[] ropes = GameObject.FindGameObjectsWithTag("Rope");
+        GameObject closest = null;
+        float distance = Mathf.Infinity;
+        Vector2 position = transform.position;
+
+        foreach (GameObject potentialTarget in ropes)
+        {
+            Vector2 diff = (Vector2)potentialTarget.transform.position - position;
+            float curDistance = diff.sqrMagnitude;
+            if (curDistance < distance)
+            {
+                closest = potentialTarget;
+                distance = curDistance;
+            }
+        }
+
+        if (closest != null && distance <= interactionDistance * interactionDistance)
+        {
+            rope = closest;
+         
+        }
+        else
+        {
+            rope = null;
           
-        
-                    
-if (Key_Code)
-        {
-            
-                if (i == false)
-                {
-                    i = true;
-                }
-                //Player.transform.position = cokol11.TransformPoint(0, 0, 0);
-
-            
-        }
-        if (Input.GetKeyDown(KeyCode.D))
-        {
-            Vector2 jumpVelocityToAdd = new Vector2(sila, 0f);
-            _rb.linearVelocity += jumpVelocityToAdd;
-
-        }
-        if (Input.GetKeyDown(KeyCode.A))
-        {
-            Vector2 jumpVelocityToAdd = new Vector2(-sila, 0f);
-            _rb.linearVelocity += jumpVelocityToAdd;
-
-        }
-
-        //_rb.linearVelocity = new Vector2(Input.GetAxis("Horizontal") * sole, _rb.linearVelocity.y);
-    }
-
-    void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.gameObject.name == "Player")
-        {
-            Key_Code = true;
-            q1 = true;
-            obvodka.SetActive(true);
-            
         }
     }
-    
-    void OnTriggerExit2D(Collider2D other)
-    {
-        if (other.gameObject.name == "Player")
+
+    void cokol_spaun() {
+        GameObject[] spaun = GameObject.FindGameObjectsWithTag("Spaun_Cokol");
+        GameObject closest = null;
+        float distance = Mathf.Infinity;
+        Vector2 position = transform.position;
+
+        foreach (GameObject potentialTarget in spaun)
         {
-            Key_Code = false;
-            q1 = true;
-            obvodka.SetActive(false);
+            Vector2 diff = (Vector2)potentialTarget.transform.position - position;
+            float curDistance = diff.sqrMagnitude;
+            if (curDistance < distance)
+            {
+                closest = potentialTarget;
+                distance = curDistance;
+            }
+        }
+
+        if (closest != null && distance <= interactionDistance * interactionDistance)
+        {
+            spaunter = closest;
+         
+        }
+        else
+        {
+            spaunter = null;
+          
         }
     }
 }

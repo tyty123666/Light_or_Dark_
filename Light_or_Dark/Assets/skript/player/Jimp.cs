@@ -10,12 +10,14 @@ public class Jimp : MonoBehaviour // - Вместо «PlayerMove» должно 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        
     }
 
 
     void Update()
     {
         Jump();
+        
     }
 
     void Jump()

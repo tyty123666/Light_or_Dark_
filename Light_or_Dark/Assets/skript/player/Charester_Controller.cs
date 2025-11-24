@@ -5,24 +5,25 @@ using UnityEngine;
 
 public class Charester_Controller : MonoBehaviour
 {
-Rigidbody2D rb;
+    Rigidbody2D rb;
+    Animator an;
     public float speed;
-    public float jumpheight;
-    public Transform groundCheck;
-    bool isGrounded;
+           
     Animator anim;
 
-    void Start()    
+    void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        an = GetComponent<Animator>();
     }
     void Update()
     {
         Flip();
-        CheckGround();
+    
         rb.linearVelocity = new Vector2(Input.GetAxis("Horizontal") * speed, rb.linearVelocity.y);
-        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
-            rb.AddForce(transform.up * jumpheight, ForceMode2D.Impulse);
+
+        an.SetFloat("VectorX", rb.linearVelocity.x);
+        an.SetFloat("jampY", rb.linearVelocity.y);
 
     }
     void Flip()
@@ -32,10 +33,6 @@ Rigidbody2D rb;
         if (Input.GetAxis("Horizontal") < 0)
         transform.localRotation = Quaternion.Euler(0, 180, 0);
     }
-    void CheckGround()
-    {
-        Collider2D[] colliders = Physics2D.OverlapCircleAll(groundCheck.position, 1);
-        isGrounded = colliders.Length > 1;
-    }
+  
 }
     

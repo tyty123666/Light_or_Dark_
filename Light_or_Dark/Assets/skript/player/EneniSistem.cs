@@ -14,8 +14,15 @@ public class EneniSistem : MonoBehaviour
     // Update is called once per frame
     void LateUpdate()
     {
+            if (i == null)
+        {
+           // Debug.LogWarning("Объект пуст! Отключаем скрипт.");
+            enabled = false; // Отключаем этот скрипт
+           // return; // Выходим из функции Start
+        }
         this.transform.position = target.TransformPoint(camOffset);
 
         this.transform.LookAt(target);
+        
     }
 }
