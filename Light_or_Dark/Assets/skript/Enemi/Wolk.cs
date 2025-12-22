@@ -8,10 +8,10 @@ public float moveSpeed = 2f;
     public float obstacleCheckDistance = 1f;
     public float maxObstacleHeight = 1f;
     public LayerMask obstacleLayer;
-    public Transform[] waypoints;
+ 
     public float detectionRange = 5f;
     public float stopDistance = 2f;
-    public float waypointReachThreshold = 0.1f; // Порог достижения точки маршрута
+    
 
     private Transform player;
     private Rigidbody2D rb;
@@ -37,10 +37,7 @@ public float moveSpeed = 2f;
         {
             ChasePlayer();
         }
-        else
-        {
-            MoveToWaypoint();
-        }
+
 
         CheckForObstacle();
         UpdateSpriteFlip();
@@ -55,23 +52,17 @@ public float moveSpeed = 2f;
         }
         else
         {
-            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y); // Останавливаемся возле игрока
-        }
-    }
-
-    void MoveToWaypoint()
-    {
-        if (waypoints.Length == 0) return;
-
-        Vector2 targetPosition = waypoints[waypointIndex].position;
-        Vector2 moveDirection = (targetPosition - (Vector2)transform.position).normalized;
-        rb.linearVelocity = new Vector2(moveDirection.x * moveSpeed, rb.linearVelocity.y); // Движение к waypoint
-
-        if (Vector2.Distance(transform.position, targetPosition) < waypointReachThreshold)
+        
+       
+        if (Vector2.Distance(transform.position, player.position) < stopDistance - 0.5f)
         {
-            waypointIndex = (waypointIndex + 1) % waypoints.Length; // Переходим к следующей точке
+            rb.linearVelocity = new Vector2(direction.x * -moveSpeed, rb.linearVelocity.y); // Движение от игрока
+        }
+            
         }
     }
+
+
 
     void CheckForObstacle()
     {
